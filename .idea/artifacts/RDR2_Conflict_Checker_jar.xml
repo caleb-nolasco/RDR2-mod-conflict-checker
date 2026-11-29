@@ -1,0 +1,8 @@
+<component name="ArtifactManager">
+  <artifact type="jar" name="RDR2 Conflict Checker:jar">
+    <output-path>$PROJECT_DIR$/out/artifacts/RDR2_Conflict_Checker_jar</output-path>
+    <root id="archive" name="RDR2 Conflict Checker.jar">
+      <element id="module-output" name="RDR2 Conflict Checker" />
+    </root>
+  </artifact>
+</component>
