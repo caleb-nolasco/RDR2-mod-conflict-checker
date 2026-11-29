@@ -1,14 +1,28 @@
 import java.io.IOException;  // This is just used for the checked exceptions that my operations COULD throw
 import java.nio.file.*;  // This is necessary for paths, it allows me to do all the recursive folder scans
 import java.util.*;  // this brings in all the utils, especially ones I need like Map, List, LinkedHashMap, Array:List,etc.
+import java.util.stream.Stream; // I need this for Files.walk
 
 public class ConflictFinder {
     public static void main(String[] args) throws IOException {
-        Map<String, List<String>> byName = new HashMap<>();
-
-        List<Path> all = Files.walk(Paths.get("LML"))
-                .filter(Files::isRegularFile)
-                .toList();
+        Path lml = Paths.get("LML").toAbsolutePath().normalize();
+        // Setting lml stored in a variable because I use it more than once
+        // Using normalize to clean up stray periods within the path
+        if (!Files.isDirectory(lml)) {
+            System.out.println("LML directory not found.");
+            System.in.read();
+            return;
+        }
+        // This just says that if there is no files in the directory, we print that LML directory isn't found
+        // If LML wasn't here in V1 I'm pretty sure it would have crashed. (NoSuchFileException)
+        Map<String, List<String>> byName = new LinkedHashMap<>();
+        // Linked just prints the conflicts in the order it was found (better for structure)
+        List<Path> all;
+        try (Stream<Path> stream = Files.walk(lml)) {
+            all = stream.filter(Files::isRegularFile).toList();
+        }
+        // I never closed the stream in version 1 (closing it with "try" automatically)
+        // Using the new stream import for this
         for (Path p : all) {
             String name = p.getFileName().toString();
             if (!byName.containsKey(name)) {
@@ -17,14 +31,27 @@ public class ConflictFinder {
             byName.get(name).add(p.toString());
         }
 
+        boolean foundConflict = false;
         for (String name : byName.keySet()) {
             List<String> paths = byName.get(name);
-            if(paths.size() > 1) {
-                IO.println(name);
+            if (paths.size() > 1) {
+                if (!foundConflict) {
+                    System.out.println("The following files have conflicts:");
+                    foundConflict = true;
+                }
+                System.out.println(name);
                 for (String path : paths) {
-                    IO.println("\t" + path);
+                    System.out.println("\t" + path);
                 }
             }
         }
+        // Prints the header once if there is one, and I make flag start as false so that when I print the header it flips to true
+        if (!foundConflict) {
+            System.out.println("No conflicts found.");
+        }
+        // Pretty simple, ! negates foundConflict, so I just put No conflicts found
+        System.in.read();
+
+        // As in version 1, still using the run.bat to run the jar!!!! will change soon
     }
 }
