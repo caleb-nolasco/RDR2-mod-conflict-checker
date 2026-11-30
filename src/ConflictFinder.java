@@ -1,8 +1,7 @@
 import java.io.IOException;
 import java.nio.file.*;  // This is necessary for paths, it allows me to do all the recursive folder scans
-import java.util.*;  // this brings in all the utils, especially ones I need like Map, List, LinkedHashMap, Array:List,etc.
+import java.util.*;
 import java.util.stream.Stream; // I need this for Files.walk
-// New Imports for making a Log section in code
 import java.nio.charset.StandardCharsets;  // for file encoding
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -52,19 +51,18 @@ public class ConflictFinder {
         try (Stream<Path> stream = Files.walk(lml)) {
             all = stream.filter(Files::isRegularFile).toList();
         }
-        // I never closed the stream in version 1 (closing it with "try" automatically)
-        // Using the new stream import for this
+
         for (Path p : all) {
             String name = p.getFileName().toString();
-            String dir = p.getParent().getFileName().toString(); // Looking back I should've just added this earlier, but here we get the folder a file sits in
+            String dir = p.getParent().getFileName().toString();
             // toString just turns that into text to search it, and lower case makes everything lowercase, really just makes all my checking easier.
             if (name.equals("install.xml") // every RDR2 mod uses this to stream its files
-                    || name.equals("desktop.ini") // windows automatically makes this for some reason
-                    || dir.contains("holstering animation") // this is a specific edge case for a few mods that use this name (not sure why it is used but just covering it)
+                    || name.equals("desktop.ini") // windows automatically makes this within mods
+                    || dir.contains("holstering animation") // this is a specific edge case for a few mods that use this name
                     || dir.contains("stream")
                     || dir.contains("replace")) {
-                // Stream and Replace are priority folders within LML, will explain later
-                continue; // we just skip these files
+                // Stream and Replace are priority folders within LML
+                continue;
             }
             if (!byName.containsKey(name)) {
                 byName.put(name, new ArrayList<>());
@@ -72,7 +70,6 @@ public class ConflictFinder {
             byName.get(name).add(p.toString());
         }
 
-        // Changes being made for log, using Arraylist
         // Going to use a method where the lines shown will be listed AND saved to a file
         List<String> report = new ArrayList<>();
         // Remembers which file name each number will refer to (BRANCH)
@@ -104,7 +101,7 @@ public class ConflictFinder {
         }
 
         // New Section
-        boolean replaceMessage = false; // This is just to track the replace warnings
+        boolean replaceMessage = false; //
         Path replace = lml.resolve("replace"); // This section just detects the replace folder (a special folder used for certain files within LML)
         if (Files.isDirectory(replace)) {
             List<Path> replaceFiles;
@@ -149,7 +146,6 @@ public class ConflictFinder {
         for (String line: report) {
             IO.println(line);
         }
-        // This now just shows the collected report to our screen
 
         // IMPORTANT SECTION FOR BRANCH: CODE FOR USER TO PICK CONFLICTS TO IGNORE
         if (!conflictNames.isEmpty()) { // So this code will only run if a conflict was found
@@ -176,7 +172,7 @@ public class ConflictFinder {
                                 StandardOpenOption.CREATE, StandardOpenOption.APPEND); // CREATE makes the file if it doesn't exist, and APPEND adds to it, so that it doesn't copy over and over allows it to actually grow
                         IO.println("Added " + newIgnores.size() + " file(s) to ignore list.");
                     } catch (IOException e) {
-                        IO.println("Failed to save ignore list: " + e.getMessage()); // This is an exception fo if the writing fails (could be if the folder was read only)
+                        IO.println("Failed to save ignore list: " + e.getMessage()); // This is an exception for if the writing fails (could be if the folder was read only)
                     }
                 }
             }
@@ -187,8 +183,7 @@ public class ConflictFinder {
             String question = IO.readln("\nCreate report log? (y/n): ");
             if (question != null && (question.trim().equalsIgnoreCase("y") || question.trim().equalsIgnoreCase("yes"))) {
                 try {
-                    String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")); // Using recommended time format, I might shorten it later?
-                    // So V5 doesn't work because when I ran it from the batch it was checking it as if it started somewhere else
+                    String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"));
                     // New version (checking folder where Jar/Exe lives in)
                     Path code = Paths.get(ConflictFinder.class.getProtectionDomain().getCodeSource().getLocation().toURI());
                     Path reportFolder = Files.isRegularFile(code) ? code.getParent() : lml.getParent(); // Uses the working folder
@@ -200,8 +195,8 @@ public class ConflictFinder {
                     line.addAll(report);
                     Files.write(reportLog, line, StandardCharsets.UTF_8);
                     IO.println("Report saved to: " + reportLog);
-                } catch (IOException | URISyntaxException e) {  // Now I have to catch URI exception
-                    IO.println("Failed to save report log: " + e.getMessage()); // Exception throw
+                } catch (IOException | URISyntaxException e) {
+                    IO.println("Failed to save report log: " + e.getMessage());
                 }
             }
         }
