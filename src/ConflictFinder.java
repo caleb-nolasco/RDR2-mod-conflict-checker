@@ -2,6 +2,11 @@ import java.io.IOException;  // This is just used for the checked exceptions tha
 import java.nio.file.*;  // This is necessary for paths, it allows me to do all the recursive folder scans
 import java.util.*;  // this brings in all the utils, especially ones I need like Map, List, LinkedHashMap, Array:List,etc.
 import java.util.stream.Stream; // I need this for Files.walk
+// New Imports for making a Log section in code
+import java.nio.charset.StandardCharsets;  // for file encoding
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+// Last two are just used to give a time stamp
 
 public class ConflictFinder {
     public static void main(String[] args) throws IOException {
@@ -9,8 +14,10 @@ public class ConflictFinder {
         // Setting lml stored in a variable because I use it more than once
         // Using normalize to clean up stray periods within the path
         if (!Files.isDirectory(lml)) {
-            System.out.println("LML directory not found.");
-            System.in.read();
+            // System.out.println("LML directory not found.");
+            // System.in.read();
+            IO.println("LML directory not found");
+            IO.readln("\nPress ENTER to exit.");
             return;
         }
         // This just says that if there is no files in the directory, we print that LML directory isn't found
@@ -41,27 +48,35 @@ public class ConflictFinder {
             byName.get(name).add(p.toString());
         }
 
+        // Changes being made for log, using Arraylist
+        // Going to use a method where the lines shown will be listed AND saved to a file
+        List<String> report = new ArrayList<>();
+
         boolean foundConflict = false;
         for (String name : byName.keySet()) {
             List<String> paths = byName.get(name);
             if (paths.size() > 1) {
                 if (!foundConflict) {
-                    System.out.println("The following files have conflicts:");
+                    // System.out.println("The following files have conflicts:");
+                    report.add("The following files have conflicts:");
                     foundConflict = true;
                 }
 
-                System.out.println(name);
+                // System.out.println(name);
+                report.add(name);
                 for (String path : paths) {
-                    System.out.println("\t" + path);
+                    // System.out.println("\t" + path);
+                    report.add("\t" + path);
                 }
             }
         }
         // Prints the header once if there is one, and I make flag start as false so that when I print the header it flips to true
         if (!foundConflict) {
-            System.out.println("No conflicts found.");
+            report.add("No conflicts found.");
         }
 
         // New Section
+        boolean replaceMessage = false; // This is just to track the replace warnings
         Path replace = lml.resolve("replace"); // This section just detects the replace folder (a special folder used for certain files within LML)
         if (Files.isDirectory(replace)) {
             List<Path> replaceFiles;
@@ -89,19 +104,41 @@ public class ConflictFinder {
                 }
                 // So if any of the matching paths contain 'replace', I'm just skipping the warning
 
-                System.out.println("Potential conflict with file " + name + " in replace folder:");
-                System.out.println("\t" + rf);
+                replaceMessage = true;
+                report.add("Potential conflict with file " + name + " in replace folder:"); // using report.add for this section
+                report.add("\t" + rf);
                 for (String path : existing) {
-                    System.out.println("\t" + path);
+                    report.add("\t" + path);
                 }
                 // This final section of code prints a warning message if a file in 'replace' conflicts with something outside of it
             }
         }
-        // New Section
 
-        // Pretty simple, ! negates foundConflict, so I just put No conflicts found
-        System.in.read();
+        for (String line: report) {
+            IO.println(line);
+        }
+        // This now just shows the collected report to our screen
 
-        // As in version 1, still using the run.bat to run the jar!!!! will change soon
+        // Offer log feature, needs to be varied on results
+        if(foundConflict || replaceMessage) {
+            String question = IO.readln("\nCreate report log? (y/n): ");
+            if (question != null && (question.trim().equalsIgnoreCase("y") || question.trim().equalsIgnoreCase("yes"))) {
+                try {
+                    String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); // Using recommended time format, I might shorten it later?
+                    Path reportLog = lml.getParent().resolve("report-log-" + time + ".txt"); //  lml.getParent() gets the directory of where this EXE is located, then puts this log there
+                    //Writes all the reports down
+                    List<String> line = new ArrayList<>();
+                    line.add("ConflictFinder report - " + time);
+                    line.add("");
+                    line.addAll(report);
+                    Files.write(reportLog, line, StandardCharsets.UTF_8);
+                    IO.println("Report saved to: " + reportLog);
+                } catch (IOException e) {
+                    IO.println("Failed to save report log: " + e.getMessage()); // Exception throw
+                }
+            }
+        }
+
+        IO.readln("\nPress Enter to exit...");
     }
 }
