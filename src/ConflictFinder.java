@@ -7,6 +7,7 @@ import java.nio.charset.StandardCharsets;  // for file encoding
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 // Last two are just used to give a time stamp
+import java.net.URISyntaxException; // We use this import to make JAR's web location into a file path location so we can actually save the log correctly
 
 public class ConflictFinder {
     public static void main(String[] args) throws IOException {
@@ -124,8 +125,13 @@ public class ConflictFinder {
             String question = IO.readln("\nCreate report log? (y/n): ");
             if (question != null && (question.trim().equalsIgnoreCase("y") || question.trim().equalsIgnoreCase("yes"))) {
                 try {
-                    String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")); // Using recommended time format, I might shorten it later?
-                    Path reportLog = lml.getParent().resolve("report-log-" + time + ".txt"); //  lml.getParent() gets the directory of where this EXE is located, then puts this log there
+                    String time = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss")); // Using recommended time format, I might shorten it later?
+                    // Path reportLog = lml.getParent().resolve("report-log-" + time + ".txt"); //  lml.getParent() gets the directory of where this EXE is located, then puts this log there
+                    // So this doesn't work because when I ran it from the batch it was checking it as if it started somewhere else
+                    // New version (checking folder where Jar/Exe lives in
+                    Path code = Paths.get(ConflictFinder.class.getProtectionDomain().getCodeSource().getLocation().toURI());
+                    Path reportFolder = Files.isRegularFile(code) ? code.getParent() : lml.getParent(); // Uses the working folder
+                    Path reportLog = reportFolder.resolve("report-log-" + time + ".txt");
                     //Writes all the reports down
                     List<String> line = new ArrayList<>();
                     line.add("ConflictFinder report - " + time);
@@ -133,7 +139,7 @@ public class ConflictFinder {
                     line.addAll(report);
                     Files.write(reportLog, line, StandardCharsets.UTF_8);
                     IO.println("Report saved to: " + reportLog);
-                } catch (IOException e) {
+                } catch (IOException | URISyntaxException e) {  // Now I have to catch URI exception
                     IO.println("Failed to save report log: " + e.getMessage()); // Exception throw
                 }
             }
