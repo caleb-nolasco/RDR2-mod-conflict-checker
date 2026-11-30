@@ -25,6 +25,16 @@ public class ConflictFinder {
         // Using the new stream import for this
         for (Path p : all) {
             String name = p.getFileName().toString();
+            String dir = p.getParent().getFileName().toString(); // Looking back I should've just added this earlier, but here we get the folder a file sits in
+            // toString just turns that into text to search it, and lower case makes everything lowercase, really just makes all my checking easier.
+            if (name.equals("install.xml") // every RDR2 mod uses this to stream its files
+                    || name.equals("desktop.ini") // windows automatically makes this for some reason
+                    || dir.contains("holstering animation") // this is a specific edge case for a few mods that use this name (not sure why it is used but just covering it)
+                    || dir.contains("stream")
+                    || dir.contains("replace")) {
+                // Stream and Replace are priority folders within LML, will explain later
+                continue; // we just skip these files
+            }
             if (!byName.containsKey(name)) {
                 byName.put(name, new ArrayList<>());
             }
@@ -39,6 +49,7 @@ public class ConflictFinder {
                     System.out.println("The following files have conflicts:");
                     foundConflict = true;
                 }
+
                 System.out.println(name);
                 for (String path : paths) {
                     System.out.println("\t" + path);
@@ -49,6 +60,7 @@ public class ConflictFinder {
         if (!foundConflict) {
             System.out.println("No conflicts found.");
         }
+
         // Pretty simple, ! negates foundConflict, so I just put No conflicts found
         System.in.read();
 
