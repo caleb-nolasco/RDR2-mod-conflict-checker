@@ -61,6 +61,44 @@ public class ConflictFinder {
             System.out.println("No conflicts found.");
         }
 
+        // New Section
+        Path replace = lml.resolve("replace"); // This section just detects the replace folder (a special folder used for certain files within LML)
+        if (Files.isDirectory(replace)) {
+            List<Path> replaceFiles;
+            try (Stream<Path> stream = Files.walk(replace)) {
+                replaceFiles = stream.filter(Files::isRegularFile).toList();
+            }
+            // Walks through or "scans" the folder (no exclusion rules)
+            for (Path rf : replaceFiles) {
+                String name = rf.getFileName().toString();
+
+                if (!byName.containsKey(name)) {
+                    continue;
+                }
+                // this is asking, is there any file within the replace folder that can be found outside of it
+                List<String> existing = byName.get(name);
+
+                boolean alreadyInReplace = false;
+                for (String path : existing) {
+                    if (path.contains("replace")) {
+                        alreadyInReplace = true;
+                    }
+                }
+                if (alreadyInReplace) {
+                    continue;
+                }
+                // So if any of the matching paths contain 'replace', I'm just skipping the warning
+
+                System.out.println("Potential conflict with file " + name + " in replace folder:");
+                System.out.println("\t" + rf);
+                for (String path : existing) {
+                    System.out.println("\t" + path);
+                }
+                // This final section of code prints a warning message if a file in 'replace' conflicts with something outside of it
+            }
+        }
+        // New Section
+
         // Pretty simple, ! negates foundConflict, so I just put No conflicts found
         System.in.read();
 
