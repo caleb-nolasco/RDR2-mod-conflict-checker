@@ -202,16 +202,13 @@ Planned with an Eisenhower matrix (important vs. urgent).
 - [x] Loop through the folders inside `LML`
 - [x] Recursive file searching to find same-named files
 - [x] Conflict report text output (console, with an optional saved log file)
-**Delegate (use a library)**
-- [x] Use Java's built-in `java.nio.file` for scanning and file handling instead of external libraries
+
 **Schedule (V2.0+)**
 - [x] Let the user hide certain conflicts so the program skips them (done early with `ignored-conflicts.txt`)
 - [ ] Track whether files are truly duplicates (compare contents, not just names)
 - [ ] Support multiple games
-**Cut from scope:** syncing conflict reports, Nexus Mods API endpoints, and launching the program from inside the game.
- 
-Video walkthrough: _link coming soon_
- 
+      
+**Cut from scope:** syncing conflict reports, and launching the program from inside the game.
 
 <p align="center"><img width="850" height="1100" alt="System diagram" src="https://github.com/user-attachments/assets/d5cd0815-b785-41d1-9ae2-f7f0d7409512" /></p>
 
