@@ -14,7 +14,6 @@ RDR2 mods installed through lml (Lenny's Mod Loader) are just folders full of ga
 4. The `replace` folder gets its own check: if a file inside `replace` shares a name with a file outside it, a "potential conflict" warning is added to the report.
 5. `ignored-conflicts.txt` (if it exists) loads at the start and leaves any names on that list out of the report. After the report prints, you can enter the numbers of conflicts you want to ignore, and those names are added to the file for next time.
 6. You can choose to save the whole report to a timestamped log file.
-![System diagram](docs/system-diagram.svg)
  
 ## Tech Stack
  
